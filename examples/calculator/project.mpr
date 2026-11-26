@@ -1,0 +1,11 @@
+[information]
+projectname=calculator
+filename=calc.mrp
+appname=Calculator
+appid=10004
+version=1
+vendor=mrpx-dev
+description=Simple integer calculator
+
+[files]
+file00=start.mr

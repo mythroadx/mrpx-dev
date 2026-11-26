@@ -151,8 +151,8 @@ file01=asset.txt
         -not $log.Contains("bridge_dsm_mr_start_dsm('app.mrp','start.mr',NULL): 0x0")) {
         throw "Default run did not start the generated MRP: $log"
     }
-    $demoIds = @{ snake = 10001; sokoban = 10002; dino = 10003 }
-    foreach ($example in @('snake', 'sokoban', 'dino')) {
+    $demoIds = @{ snake = 10001; sokoban = 10002; dino = 10003; calculator = 10004; stopwatch = 10005 }
+    foreach ($example in @('snake', 'sokoban', 'dino', 'calculator', 'stopwatch')) {
         $image = Join-Path $temp "$example.bmp"
         $log = Invoke-Dev @('run', "examples\$example", '-Headless', '-Screenshot', $image)
         if (-not (Test-Path -LiteralPath $image -PathType Leaf) -or
@@ -166,7 +166,7 @@ file01=asset.txt
             throw "$example descriptor ID was not written to its MRP."
         }
     }
-    Write-Host 'PASS: project descriptors, metadata, resource selection, validation and three Unicorn demos.'
+    Write-Host 'PASS: project descriptors, metadata, resource selection, validation and five Unicorn demos.'
 } finally {
     if (Test-Path -LiteralPath $project) { Remove-Item -LiteralPath $project -Recurse -Force }
     foreach ($output in $outputs) {

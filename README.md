@@ -14,11 +14,13 @@
 .\dev.ps1 run examples\snake
 .\dev.ps1 run examples\sokoban
 .\dev.ps1 run examples\dino
+.\dev.ps1 run examples\calculator
+.\dev.ps1 run examples\stopwatch
 .\dev.ps1 new MyApp
 .\dev.ps1 run apps\MyApp
 ```
 
-`run` 每次先生成真实 MRP，然后以 Unicorn 加载该包。模拟器的方向键或 WASD 对应方向，Enter 是确认，Q/E 是左/右软键。三个示例的操作和项目描述文件说明见[开发指南](docs/SDK_GUIDE.md)。关闭模拟器窗口退出。VS Code 用户也可以运行任务 **Mythroad: run example**。
+`run` 每次先生成真实 MRP，然后以 Unicorn 加载该包。模拟器的方向键或 WASD 对应方向，Enter 是确认，Q/E 是左/右软键。示例的操作和项目描述文件说明见[开发指南](docs/SDK_GUIDE.md)。关闭模拟器窗口退出。VS Code 用户也可以运行任务 **Mythroad: run example**。
 
 ```powershell
 .\dev.ps1 pack apps\MyApp
@@ -30,7 +32,7 @@
 ## 文档
 
 - [开发指南](docs/SDK_GUIDE.md)：项目结构、语言、绘图、事件、定时器及运行限制。
-- 示例：[推箱子](examples/sokoban/start.mr)、[贪吃蛇](examples/snake/start.mr)、[小恐龙](examples/dino/start.mr)。
+- 示例：[推箱子](examples/sokoban/start.mr)、[贪吃蛇](examples/snake/start.mr)、[小恐龙](examples/dino/start.mr)、[计算器](examples/calculator/start.mr)、[秒表](examples/stopwatch/start.mr)。
 - [mrpx 研究资料](https://github.com/mythroadx/mrpx/tree/main/docs/research)：MRP 格式、历史 VM 和 EXT。
 
 模拟器由 [mrpx](https://github.com/mythroadx/mrpx) 发布；mrpx 基于 [VMRP 原项目](https://github.com/vmrp/vmrp)，原项目说明记载作者为曾明。模拟器发布包中的许可证随 SDK 保留。

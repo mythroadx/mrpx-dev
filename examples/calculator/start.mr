@@ -1,0 +1,137 @@
+buttons = {
+  "7", "8", "9", "/",
+  "4", "5", "6", "*",
+  "1", "2", "3", "-",
+  "C", "0", "=", "+"
+}
+
+def redraw()
+  _clearScr(15, 25, 38)
+  _drawText("CALCULATOR", 12, 10, 126, 223, 210)
+  _drawRect(10, 37, 220, 57, 34, 52, 67)
+  if error_msg != "" then
+    _drawText(error_msg, 20, 58, 255, 120, 110)
+  else
+    if pending != "" then _drawText(_str(acc) .. " " .. pending, 20, 43, 160, 190, 200) end
+    _drawText(_str(value), 20, 67, 255, 255, 255)
+  end
+  local row = 1
+  while row <= 4 do
+    local col = 1
+    while col <= 4 do
+      local index = (row - 1) * 4 + col
+      local x = 12 + (col - 1) * 55
+      local y = 105 + (row - 1) * 42
+      if row == selected_row && col == selected_col then
+        _drawRect(x, y, 50, 37, 47, 150, 135)
+      else
+        _drawRect(x, y, 50, 37, 48, 65, 78)
+      end
+      _drawText(buttons[index], x + 19, y + 10, 255, 255, 255)
+      col = col + 1
+    end
+    row = row + 1
+  end
+  _drawText("ARROWS: SELECT  OK: PRESS", 12, 281, 170, 200, 210)
+  _drawText("RSK: CLEAR", 12, 301, 170, 200, 210)
+  _dispUp(0, 0, 240, 320)
+end
+
+def clear()
+  value = 0
+  acc = 0
+  pending = ""
+  fresh = true
+  error_msg = ""
+end
+
+def calculate()
+  local result = 0
+  if pending == "+" then
+    result = acc + value
+  elif pending == "-" then
+    result = acc - value
+  elif pending == "*" then
+    local magnitude = acc
+    if magnitude < 0 then magnitude = -magnitude end
+    if value != 0 && magnitude > 999999 / value then
+      error_msg = "OUT OF RANGE"
+      return false
+    end
+    result = acc * value
+  elif pending == "/" then
+    if value == 0 then
+      error_msg = "DIV BY ZERO"
+      return false
+    end
+    result = acc / value
+  end
+  if result > 999999 || result < -999999 then
+    error_msg = "OUT OF RANGE"
+    return false
+  end
+  value = result
+  return true
+end
+
+def press(label)
+  if label == "C" then
+    clear()
+  elif label == "=" then
+    if error_msg == "" && pending != "" && !fresh then
+      if calculate() then
+        pending = ""
+        fresh = true
+      end
+    end
+  elif label == "+" || label == "-" || label == "*" || label == "/" then
+    if error_msg != "" then return end
+    if pending != "" && !fresh then
+      if !calculate() then return end
+    end
+    acc = value
+    pending = label
+    fresh = true
+  else
+    if error_msg != "" then clear() end
+    if fresh then
+      value = 0
+      fresh = false
+    end
+    if value > 99999 then
+      error_msg = "OUT OF RANGE"
+      return
+    end
+    local i = 1
+    while i <= 10 do
+      if label == _str(i - 1) then
+        value = value * 10 + i - 1
+        return
+      end
+      i = i + 1
+    end
+  end
+end
+
+def dealevent(code, key, extra)
+  if code != 0 then return end
+  if key == 12 && selected_row > 1 then
+    selected_row = selected_row - 1
+  elif key == 13 && selected_row < 4 then
+    selected_row = selected_row + 1
+  elif key == 14 && selected_col > 1 then
+    selected_col = selected_col - 1
+  elif key == 15 && selected_col < 4 then
+    selected_col = selected_col + 1
+  elif key == 20 || key == 17 then
+    press(buttons[(selected_row - 1) * 4 + selected_col])
+  elif key == 18 then
+    clear()
+  end
+  redraw()
+end
+
+selected_row = 1
+selected_col = 1
+clear()
+redraw()

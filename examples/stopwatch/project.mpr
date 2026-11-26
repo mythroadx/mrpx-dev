@@ -1,0 +1,11 @@
+[information]
+projectname=stopwatch
+filename=timer.mrp
+appname=Stopwatch
+appid=10005
+version=1
+vendor=mrpx-dev
+description=Simple stopwatch
+
+[files]
+file00=start.mr

@@ -223,6 +223,128 @@ print("DINO|logic|ok")
     $log = Run-Case 'dino-logic'
     if (-not $log.Contains('DINO|logic|ok')) { throw "Dino logic failed: $log" }
     Write-Host 'PASS: Unicorn Sokoban levels and Dino input, timer and game logic.'
+
+    $calculator = [IO.File]::ReadAllText((Join-Path $root 'examples\calculator\start.mr'), [Text.Encoding]::UTF8)
+    $calculatorChecks = @'
+def expect(ok, name)
+  if !ok then print("CALC|FAIL|" .. name) missing() end
+end
+dealevent(1, 20, 0)
+expect(value == 0, "release ignored")
+dealevent(0, 20, 0)
+dealevent(0, 15, 0)
+dealevent(0, 20, 0)
+expect(value == 78, "grid selection")
+press("+") press("2") press("=")
+expect(value == 80 && pending == "", "addition")
+press("-") press("9") press("0") press("=")
+expect(value == -10, "subtraction")
+press("/") press("3") press("=")
+expect(value == -3, "division rounds toward zero")
+press("C") press("9") press("9") press("9") press("*") press("9") press("9") press("9") press("=")
+expect(value == 998001, "multiplication")
+press("*") press("2") press("=")
+expect(error_msg == "OUT OF RANGE", "multiplication overflow")
+press("7") press("/") press("0") press("=")
+expect(error_msg == "DIV BY ZERO", "division by zero")
+dealevent(0, 18, 0)
+expect(value == 0 && error_msg == "" && pending == "", "clear")
+press("9") press("9") press("9") press("9") press("9") press("9") press("9")
+expect(error_msg == "OUT OF RANGE", "input overflow")
+press("9") press("9") press("9") press("9") press("9") press("9") press("+") press("1") press("=")
+expect(error_msg == "OUT OF RANGE", "addition overflow")
+press("1") press("+") press("2") press("*") press("3") press("=")
+expect(value == 9, "left to right")
+print("CALC|logic|ok")
+'@
+    Pack-Source 'calculator-logic' ($calculator + "`n" + $calculatorChecks)
+    $log = Run-Case 'calculator-logic'
+    if (-not $log.Contains('CALC|logic|ok')) { throw "Calculator logic failed: $log" }
+    $calculatorDriver = @'
+real_event = dealevent
+def dealevent(code, key, extra)
+  if code == 0 && key == 18 then
+    real_event(0, 20, 0)
+    if value == 7 then print("CALC|input|ok") end
+  else
+    real_event(code, key, extra)
+  end
+end
+'@
+    Pack-Source 'calculator-driven' ($calculator + "`n" + $calculatorDriver)
+    $log = Run-Case 'calculator-driven' -SendKey
+    if (-not $log.Contains('CALC|input|ok')) { throw "Calculator input failed: $log" }
+
+    $stopwatch = [IO.File]::ReadAllText((Join-Path $root 'examples\stopwatch\start.mr'), [Text.Encoding]::UTF8)
+    $stopwatchChecks = @'
+mock_time = 1000
+def now_ms() return mock_time end
+def expect(ok, name)
+  if !ok then print("STOPWATCH|FAIL|" .. name) missing() end
+end
+dealevent(1, 20, 0)
+expect(!running && elapsed == 0, "release ignored")
+dealevent(0, 20, 0)
+mock_time = 1123
+tick()
+expect(running && elapsed == 123, "elapsed uses clock")
+mock_time = 1200
+dealevent(0, 17, 0)
+expect(!running && elapsed == 200, "pause includes partial tick")
+mock_time = 5000
+tick()
+expect(elapsed == 200, "paused time excluded")
+dealevent(0, 20, 0)
+mock_time = 5099
+tick()
+expect(elapsed == 299, "resume")
+dealevent(0, 18, 0)
+expect(!running && elapsed == 0, "reset while running")
+mock_time = 2147483640
+dealevent(0, 20, 0)
+mock_time = -2147483640
+tick()
+expect(elapsed == 16, "signed uptime wrap")
+elapsed = 5999980
+mock_time = -2147483620
+tick()
+expect(!running && elapsed == 5999990, "maximum")
+dealevent(0, 18, 0)
+expect(two_digits(9) == "09" && two_digits(10) == "10", "time formatting")
+mock_time = 1000
+dealevent(0, 20, 0)
+mock_time = 999
+tick()
+expect(!running && clock_error, "clock error")
+dealevent(0, 18, 0)
+expect(!clock_error && elapsed == 0, "clear clock error")
+print("STOPWATCH|logic|ok")
+'@
+    Pack-Source 'stopwatch-logic' ($stopwatch + "`n" + $stopwatchChecks)
+    $log = Run-Case 'stopwatch-logic'
+    if (-not $log.Contains('STOPWATCH|logic|ok')) { throw "Stopwatch logic failed: $log" }
+    $stopwatchDriver = @'
+real_event = dealevent
+real_tick = tick
+def dealevent(code, key, extra)
+  if code == 0 && key == 18 then
+    real_event(0, 20, 0)
+  else
+    real_event(code, key, extra)
+  end
+end
+def tick()
+  real_tick()
+  if elapsed >= 100 && running then
+    real_event(0, 20, 0)
+    if !running then print("STOPWATCH|timer|ok") end
+  end
+end
+'@
+    Pack-Source 'stopwatch-driven' ($stopwatch + "`n" + $stopwatchDriver)
+    $log = Run-Case 'stopwatch-driven' -SendKey
+    if (-not $log.Contains('STOPWATCH|timer|ok')) { throw "Stopwatch timer failed: $log" }
+    Write-Host 'PASS: Calculator input and arithmetic; Stopwatch clock, controls and timer.'
 } finally {
     Remove-Item -LiteralPath $directory -Recurse -Force
 }

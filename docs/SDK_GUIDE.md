@@ -37,15 +37,19 @@ file00=start.mr
 
 `pack` 和 `run` 每次在 `build\apps\app-<随机标识>\mythroad\app.mrp` 创建新包，终端输出完整路径。实际输出文件名固定为 `app.mrp`，与描述文件中的 MRP **头部文件名**相互独立。Unicorn 的运行目录也隔离在该目录：本次运行数据保留在那里，但**下次运行不会自动沿用**。需要长期保留的数据请自行备份；当前 SDK 没有稳定的存档管理，也不保证其他设备或历史菜单可识别。
 
-## 示例游戏
+## 示例
 
 | 项目 | 操作 |
 |---|---|
 | `examples\sokoban` | 方向键移动和推箱子；完成一关后按 Enter 或左软键进入下一关；右软键重开当前关 |
 | `examples\snake` | Enter 或左软键开始/暂停，方向键移动，右软键重开 |
 | `examples\dino` | Enter 或上方向键开始和跳跃，左软键暂停/继续，右软键重开 |
+| `examples\calculator` | 方向键选择按钮，Enter 或左软键按下，右软键清零 |
+| `examples\stopwatch` | Enter 或左软键开始/暂停，右软键清零 |
 
 在 Unicorn 中也可用 WASD 代替方向键，Q/E 对应左/右软键。每个示例均有自己的 `project.mpr`，例如 [推箱子工程描述](../examples/sokoban/project.mpr)。
+
+计算器支持整数四则运算，按输入顺序计算，除法向零取整；结果范围为 -999999 至 999999，除零和超出范围会显示错误。秒表使用运行器提供的毫秒计时，显示百分之一秒，最多计至 99:59.99；定时器只负责刷新界面，实际精度受运行器和设备影响。
 
 ## 语言和入口
 
@@ -66,6 +70,7 @@ Mythroad 脚本基于 Lua 5.0，但不是标准 Lua。使用 `def ... end` 定�
 | `_drawPoint(x,y,r,g,b)` | 绘制点 |
 | `_dispUp(x,y,w,h)` | 更新屏幕 |
 | `_timerStart(0,ms,"tick")` | 启动一次性定时器，到期调用名为 `tick` 的全局函数 |
+| `_timerStop(0)`、`sys.getUptime()` | 停止定时器、读取设备运行时间（毫秒） |
 | `_str(value)`、`print(...)` | 转换字符串、输出调试日志 |
 | `_exit()` | 退出应用 |
 

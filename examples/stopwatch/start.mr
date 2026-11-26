@@ -1,0 +1,86 @@
+def two_digits(n)
+  if n < 10 then return "0" .. _str(n) end
+  return _str(n)
+end
+
+def redraw()
+  _clearScr(12, 23, 35)
+  _drawText("STOPWATCH", 12, 14, 111, 220, 199)
+  _drawRect(12, 77, 216, 112, 31, 51, 65)
+  local hundredths = elapsed / 10
+  local minutes = hundredths / 6000
+  local seconds = (hundredths - minutes * 6000) / 100
+  local fraction = hundredths - minutes * 6000 - seconds * 100
+  _drawText(two_digits(minutes) .. ":" .. two_digits(seconds) .. "." .. two_digits(fraction),
+    70, 116, 255, 255, 255)
+  if clock_error then
+    _drawText("CLOCK ERROR", 70, 151, 255, 120, 110)
+  elif running then
+    _drawText("RUNNING", 85, 151, 110, 225, 160)
+  else
+    _drawText("STOPPED", 85, 151, 215, 187, 120)
+  end
+  _drawText("OK / LSK: START OR STOP", 17, 253, 177, 200, 210)
+  _drawText("RSK: RESET", 17, 278, 177, 200, 210)
+  _dispUp(0, 0, 240, 320)
+end
+
+def now_ms()
+  return sys.getUptime()
+end
+
+def update_elapsed()
+  local now = now_ms()
+  local delta = 0
+  if last_time >= 0 && now < 0 then
+    delta = (2147483647 - last_time) + (now + 2147483647) + 2
+  else
+    delta = now - last_time
+  end
+  last_time = now
+  if delta < 0 then
+    running = false
+    clock_error = true
+    return
+  end
+  if delta >= 5999990 - elapsed then
+    elapsed = 5999990
+    running = false
+  else
+    elapsed = elapsed + delta
+  end
+end
+
+def tick()
+  if !running then return end
+  update_elapsed()
+  redraw()
+  if running then _timerStart(0, 50, "tick") end
+end
+
+def dealevent(code, key, extra)
+  if code != 0 then return end
+  if key == 20 || key == 17 then
+    if running then
+      update_elapsed()
+      running = false
+      _timerStop(0)
+    elif !clock_error && elapsed < 5999990 then
+      last_time = now_ms()
+      running = true
+      _timerStart(0, 50, "tick")
+    end
+  elif key == 18 then
+    running = false
+    _timerStop(0)
+    elapsed = 0
+    clock_error = false
+  end
+  redraw()
+end
+
+running = false
+clock_error = false
+elapsed = 0
+last_time = 0
+redraw()
