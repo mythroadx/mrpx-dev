@@ -1,0 +1,8 @@
+/bin/*
+!/bin/mrpx-v0.0.1-windows-amd64/
+.vs/
+.vscode/settings.json
+/build/
+/deps/
+__pycache__/
+*.py[cod]

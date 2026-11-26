@@ -1,0 +1,7 @@
+mrpx v0.0.1 source: https://github.com/mythroadx/mrpx/tree/v0.0.1
+Original VMRP: https://github.com/vmrp/vmrp
+Unicorn native: https://github.com/unicorn-engine/unicorn/tree/2.1.4
+Unicorn WASM: https://github.com/elliott-wen/unicorn.wasm/tree/4ce0fc93249d0f581ed22049a36baa547ef70447
+SDL2: https://github.com/libsdl-org/SDL/tree/release-2.32.10
+Web audio versions and notices: web/vendor/spessasynth/
+Build and packaging instructions: docs/RELEASING.md in the mrpx source checkout

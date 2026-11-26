@@ -1,0 +1,157 @@
+level = 1
+
+def has_cell(cells, count, x, y)
+  local i = 1
+  while i <= count do
+    if cells[i] == y * 10 + x then return true end
+    i = i + 1
+  end
+  return false
+end
+
+def box_at(x, y)
+  local i = 1
+  while i <= box_count do
+    if boxes[i] == y * 10 + x then return i end
+    i = i + 1
+  end
+  return 0
+end
+
+def blocked(x, y)
+  return x <= 1 || x >= 8 || y <= 1 || y >= 8 || has_cell(walls, wall_count, x, y)
+end
+
+def redraw()
+  _clearScr(18, 27, 38)
+  _drawText("SOKOBAN", 18, 8, 255, 224, 155)
+  _drawText("LEVEL " .. _str(level) .. "/3", 143, 8, 190, 220, 230)
+  _drawText("MOVES " .. _str(moves) .. "  PUSHES " .. _str(pushes), 20, 32, 200, 210, 220)
+  local y = 1
+  while y <= 8 do
+    local x = 1
+    while x <= 8 do
+      local px = 24 + (x - 1) * 24
+      local py = 60 + (y - 1) * 24
+      if blocked(x, y) then
+        _drawRect(px, py, 23, 23, 58, 76, 91)
+        _drawRect(px + 2, py + 2, 19, 3, 92, 113, 127)
+      else
+        _drawRect(px, py, 23, 23, 35, 48, 54)
+        if has_cell(goals, box_count, x, y) then
+          _drawRect(px + 6, py + 6, 11, 11, 235, 182, 63)
+          _drawRect(px + 9, py + 9, 5, 5, 35, 48, 54)
+        end
+        if box_at(x, y) != 0 then
+          if has_cell(goals, box_count, x, y) then
+            _drawRect(px + 2, py + 2, 19, 19, 90, 190, 118)
+          else
+            _drawRect(px + 2, py + 2, 19, 19, 196, 124, 66)
+          end
+          _drawLine(px + 4, py + 4, px + 18, py + 18, 90, 58, 42)
+          _drawLine(px + 18, py + 4, px + 4, py + 18, 90, 58, 42)
+        end
+        if player_x == x && player_y == y then
+          _drawRect(px + 5, py + 4, 13, 16, 104, 190, 235)
+          _drawRect(px + 8, py + 7, 3, 3, 20, 45, 70)
+          _drawRect(px + 13, py + 7, 3, 3, 20, 45, 70)
+        end
+      end
+      x = x + 1
+    end
+    y = y + 1
+  end
+  if won then
+    if level == 3 then
+      _drawText("ALL LEVELS CLEAR!", 35, 265, 120, 235, 150)
+    else
+      _drawText("CLEAR! OK: NEXT", 35, 265, 120, 235, 150)
+    end
+  else
+    _drawText("ARROWS: MOVE", 35, 265, 190, 210, 220)
+  end
+  _drawText("RSK: RESTART", 35, 289, 190, 210, 220)
+  _dispUp(0, 0, 240, 320)
+end
+
+def load_level()
+  if level == 1 then
+    player_x = 3
+    player_y = 4
+    boxes = {44}
+    goals = {46}
+    box_count = 1
+    walls = {}
+    wall_count = 0
+  elif level == 2 then
+    player_x = 3
+    player_y = 4
+    boxes = {34, 54}
+    goals = {36, 56}
+    box_count = 2
+    walls = {45}
+    wall_count = 1
+  else
+    player_x = 3
+    player_y = 3
+    boxes = {24, 44, 64}
+    goals = {26, 46, 66}
+    box_count = 3
+    walls = {35, 55}
+    wall_count = 2
+  end
+  moves = 0
+  pushes = 0
+  won = false
+  redraw()
+end
+
+def move(dx, dy)
+  if won then return end
+  local x = player_x + dx
+  local y = player_y + dy
+  if blocked(x, y) then return end
+  local box = box_at(x, y)
+  if box != 0 then
+    local next_x = x + dx
+    local next_y = y + dy
+    if blocked(next_x, next_y) || box_at(next_x, next_y) != 0 then return end
+    boxes[box] = next_y * 10 + next_x
+    pushes = pushes + 1
+  end
+  player_x = x
+  player_y = y
+  moves = moves + 1
+  local complete = true
+  local i = 1
+  while i <= box_count do
+    if !has_cell(goals, box_count, boxes[i] - (boxes[i] / 10) * 10, boxes[i] / 10) then
+      complete = false
+    end
+    i = i + 1
+  end
+  won = complete
+  redraw()
+end
+
+def dealevent(code, key, extra)
+  if code != 0 then return end
+  if key == 18 then
+    load_level()
+  elif (key == 20 || key == 17) && won then
+    if level < 3 then
+      level = level + 1
+      load_level()
+    end
+  elif key == 12 then
+    move(0, -1)
+  elif key == 13 then
+    move(0, 1)
+  elif key == 14 then
+    move(-1, 0)
+  elif key == 15 then
+    move(1, 0)
+  end
+end
+
+load_level()

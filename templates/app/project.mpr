@@ -1,0 +1,11 @@
+[information]
+projectname=MyApp
+filename=app.mrp
+appname=Mythroad App
+appid=0
+version=1
+vendor=mrpx-dev
+description=Mythroad application
+
+[files]
+file00=start.mr

@@ -1,0 +1,11 @@
+[information]
+projectname=sokoban
+filename=sokoban.mrp
+appname=Sokoban
+appid=10002
+version=1
+vendor=mrpx-dev
+description=Push boxes onto targets
+
+[files]
+file00=start.mr

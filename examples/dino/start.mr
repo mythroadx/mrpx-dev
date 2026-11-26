@@ -1,0 +1,99 @@
+best = 0
+
+def redraw()
+  _clearScr(235, 232, 213)
+  _drawText("DINO RUN", 14, 10, 48, 66, 62)
+  _drawText("SCORE " .. _str(score), 14, 32, 48, 66, 62)
+  _drawText("BEST " .. _str(best), 142, 32, 48, 66, 62)
+  _drawRect(0, 216, 240, 3, 67, 87, 73)
+  _drawRect(0, 219, 240, 38, 207, 197, 161)
+  local x = 34
+  local y = 195 - jump_height
+  _drawRect(x + 4, y + 2, 15, 14, 60, 110, 75)
+  _drawRect(x, y + 8, 8, 10, 60, 110, 75)
+  _drawRect(x + 12, y, 11, 8, 60, 110, 75)
+  _drawPoint(x + 19, y + 2, 245, 245, 230)
+  _drawRect(x + 5, y + 16, 4, 5, 60, 110, 75)
+  _drawRect(x + 14, y + 16, 4, 5, 60, 110, 75)
+  _drawRect(obstacle_x + 5, 196, 7, 20, 54, 126, 80)
+  _drawRect(obstacle_x + 1, 202, 5, 5, 54, 126, 80)
+  _drawRect(obstacle_x + 11, 199, 4, 5, 54, 126, 80)
+  if state == 0 then
+    _drawText("UP / OK: START", 39, 100, 54, 76, 68)
+  elif state == 2 then
+    _drawText("GAME OVER", 68, 100, 175, 65, 53)
+    _drawText("UP / OK: RESTART", 31, 125, 54, 76, 68)
+  elif state == 3 then
+    _drawText("PAUSED", 82, 100, 54, 76, 68)
+  end
+  _drawText("UP / OK: JUMP", 15, 270, 54, 76, 68)
+  _drawText("LSK: PAUSE  RSK: RESTART", 15, 292, 54, 76, 68)
+  _dispUp(0, 0, 240, 320)
+end
+
+def restart()
+  score = 0
+  speed = 4
+  next_speed_score = 80
+  jump_height = 0
+  jump_velocity = 0
+  obstacle_x = 230
+  obstacle_count = 0
+  state = 0
+  redraw()
+end
+
+def tick()
+  if state != 1 then return end
+  if jump_height > 0 || jump_velocity > 0 then
+    jump_height = jump_height + jump_velocity
+    jump_velocity = jump_velocity - 1
+    if jump_height <= 0 then
+      jump_height = 0
+      jump_velocity = 0
+    end
+  end
+  obstacle_x = obstacle_x - speed
+  if obstacle_x < -16 then
+    obstacle_count = obstacle_count + 1
+    obstacle_x = 240 + (obstacle_count - (obstacle_count / 3) * 3) * 20
+  end
+  score = score + 1
+  if score > best then best = score end
+  if score >= next_speed_score && speed < 7 then
+    speed = speed + 1
+    next_speed_score = next_speed_score + 80
+  end
+  if obstacle_x < 57 && obstacle_x + 15 > 34 && jump_height < 20 then
+    state = 2
+  end
+  redraw()
+  if state == 1 then _timerStart(0, 60, "tick") end
+end
+
+def dealevent(code, key, extra)
+  if code != 0 then return end
+  if key == 18 then
+    restart()
+  elif key == 17 then
+    if state == 1 then
+      state = 3
+    elif state == 3 then
+      state = 1
+      _timerStart(0, 60, "tick")
+    end
+    redraw()
+  elif key == 12 || key == 20 then
+    if state == 2 then restart() end
+    if state == 0 then
+      state = 1
+      _timerStart(0, 60, "tick")
+    elif state == 1 && jump_height == 0 then
+      jump_velocity = 11
+      jump_height = 1
+    end
+    redraw()
+  end
+end
+
+restart()

@@ -1,0 +1,17 @@
+def redraw()
+  _clearScr(18, 30, 45)
+  _drawText("HELLO MYTHROAD", 20, 40, 255, 255, 255)
+  _drawText("PRESS ARROWS", 20, 70, 120, 220, 180)
+  _drawText("KEY " .. _str(last_key), 20, 100, 255, 220, 100)
+  _dispUp(0, 0, 240, 320)
+end
+
+def dealevent(code, key, extra)
+  if code == 0 then
+    last_key = key
+    redraw()
+  end
+end
+
+last_key = 0
+redraw()

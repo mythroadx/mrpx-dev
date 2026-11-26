@@ -1,0 +1,11 @@
+[information]
+projectname=dino
+filename=dino.mrp
+appname=Dino Run
+appid=10003
+version=1
+vendor=mrpx-dev
+description=Jump over obstacles
+
+[files]
+file00=start.mr

@@ -1,0 +1,11 @@
+[information]
+projectname=snake
+filename=snake.mrp
+appname=Snake
+appid=10001
+version=1
+vendor=mrpx-dev
+description=Snake game
+
+[files]
+file00=start.mr
